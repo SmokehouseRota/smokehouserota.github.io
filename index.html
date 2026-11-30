@@ -390,7 +390,9 @@ function shiftsFor(key, dow) {
 // From September onward, auto-flag any day below the minimum (3 weekend, 2 weekday)
 function autoFlag(key, dow, staff) {
   if (key <= KASPER_LAST_DAY) return false;
-  const min = dow >= 5 ? 3 : 2;
+  // Weekends run on two people from December (quiet season), three before that.
+  const weekendMin = key >= '2026-12-01' ? 2 : 3;
+  const min = dow >= 5 ? weekendMin : 2;
   return staff.length < min;
 }
 
@@ -554,16 +556,31 @@ const CONFIRMED = {
   '2026-11-30': ['jake','jim'],            // Mon — Jim covers Sid, Jake cooks & opens
 
   // ══ DECEMBER 2026 ══
+  // Weekends run on two people this month (Sid + Jim).
+  // Jake away 4–14 Dec — Jim covers his Mon/Wed shifts.
+  // Claire off 1 & 4 Dec, back Tue 8.
+  '2026-12-01': ['jim'],                   // Tue — Claire off 🚩 needs second
   '2026-12-02': ['jake','daisy'],          // Wed — Jake in for Claire, cooks & opens
-  '2026-12-04': ['claire','jim'],          // Fri — Jim covers Sid
-  '2026-12-09': ['jake','daisy'],          // Wed — Jake in for Claire, cooks & opens
-  '2026-12-16': ['jake','daisy'],          // Wed — Jake in for Claire, cooks & opens
+  '2026-12-04': ['jim'],                   // Fri — Sid off, Claire off 🚩 needs second
+  '2026-12-05': ['sid','jim'],             // Sat — two on
+  '2026-12-06': ['sid','jim'],             // Sun — two on
+  '2026-12-07': ['sid','jim'],             // Mon — Jim covers Jake
+  '2026-12-09': ['jim','daisy'],           // Wed — Jim covers Jake, cooks & opens
+  '2026-12-12': ['sid','jim'],             // Sat — two on
+  '2026-12-13': ['sid','jim'],             // Sun — two on
+  '2026-12-14': ['sid','jim'],             // Mon — Jim covers Jake (last cover day)
+  '2026-12-16': ['jake','daisy'],          // Wed — Jake back, cooks & opens
+  '2026-12-19': ['sid','jim','jake'],      // Sat — Jake back; Robert/staff to settle who stands down
+  '2026-12-20': ['sid','jim','jake'],      // Sun — Jake back; Robert/staff to settle who stands down
   '2026-12-23': ['jake','daisy'],          // Wed — Jake in for Claire, cooks & opens
+  '2026-12-26': ['sid','jim','jake'],      // Sat — Robert/staff to settle who stands down
+  '2026-12-27': ['sid','jim','jake'],      // Sun — Robert/staff to settle who stands down
   '2026-12-30': ['jake','daisy'],          // Wed — Jake in for Claire, cooks & opens
 };
 
 // ── FLAGS ─────────────────────────────────────────────────────────────────────
 const FLAGS = new Set([
+  '2026-12-01','2026-12-04',
   // August
   '2026-08-16','2026-09-26',
 ]);
