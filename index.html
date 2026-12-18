@@ -403,7 +403,7 @@ function shiftsFor(key, dow) {
 // From September onward, auto-flag any day below the minimum (3 weekend, 2 weekday)
 // Days the shop is shut — no staff, no flag, shown as "Closed"
 const CLOSED = new Set([
-  '2026-12-24','2026-12-25','2026-12-26',
+  '2026-12-23','2026-12-24','2026-12-25','2026-12-26',
 ]);
 
 function autoFlag(key, dow, staff) {
@@ -590,19 +590,19 @@ const CONFIRMED = {
   '2026-12-16': ['jake','daisy'],          // Wed — Jake back, cooks & opens
   '2026-12-19': ['jake','jim'],            // Sat — Sid off, Jake cooks & opens
   '2026-12-20': ['sid','jim','jake'],      // Sun — Jake back; Robert/staff to settle who stands down
-  '2026-12-23': ['jake'],                  // Wed — Daisy & Jim both off 🚩 needs second
+  '2026-12-23': [],                        // CLOSED
   '2026-12-24': [],                        // CLOSED
   '2026-12-25': [],                        // CLOSED
   '2026-12-26': [],                        // CLOSED
   '2026-12-27': ['sid','jim','jake'],      // Sun — Robert/staff to settle who stands down
   '2026-12-29': ['claire','jim'],          // Tue — Jim's standing Tuesday
   '2026-12-30': ['jake','daisy'],          // Wed — Jake in for Claire, cooks & opens
-  '2026-12-31': ['sid'],                   // Thu — NYE, Jim off 🚩 needs second
+  '2026-12-31': ['sid','daisy'],           // Thu — NYE, Daisy on a short shift
 };
 
 // ── FLAGS ─────────────────────────────────────────────────────────────────────
 const FLAGS = new Set([
-  '2026-12-01','2026-12-04','2026-12-23','2026-12-31',
+  '2026-12-01','2026-12-04',
   // August
   '2026-08-16','2026-09-26',
 ]);
