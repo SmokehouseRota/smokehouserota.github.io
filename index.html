@@ -171,6 +171,19 @@
   .staff-entry.roxy   { color: var(--roxy); }
   .staff-entry.max    { color: var(--max); }
 
+  .day-cell.closed {
+    background: #e8ddc6;
+  }
+  .day-cell.closed .day-num { color: #b0a088; }
+  .closed-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #a89878;
+    margin-top: 2px;
+  }
+
   .flag {
     position: absolute;
     top: 5px;
@@ -388,8 +401,13 @@ function shiftsFor(key, dow) {
 }
 
 // From September onward, auto-flag any day below the minimum (3 weekend, 2 weekday)
+// Days the shop is shut — no staff, no flag, shown as "Closed"
+const CLOSED = new Set([
+  '2026-12-24','2026-12-25','2026-12-26',
+]);
+
 function autoFlag(key, dow, staff) {
-  if (key <= KASPER_LAST_DAY) return false;
+  if (key <= KASPER_LAST_DAY || CLOSED.has(key)) return false;
   // Weekends run on two people from December (quiet season), three before that.
   const weekendMin = key >= '2026-12-01' ? 2 : 3;
   const min = dow >= 5 ? weekendMin : 2;
@@ -570,12 +588,15 @@ const CONFIRMED = {
   '2026-12-13': ['sid','jim'],             // Sun — two on
   '2026-12-14': ['sid','jim'],             // Mon — Jim covers Jake (last cover day)
   '2026-12-16': ['jake','daisy'],          // Wed — Jake back, cooks & opens
-  '2026-12-19': ['sid','jim','jake'],      // Sat — Jake back; Robert/staff to settle who stands down
+  '2026-12-19': ['jake','jim'],            // Sat — Sid off, Jake cooks & opens
   '2026-12-20': ['sid','jim','jake'],      // Sun — Jake back; Robert/staff to settle who stands down
-  '2026-12-23': ['jake','daisy'],          // Wed — Jake in for Claire, cooks & opens
-  '2026-12-26': ['sid','jim','jake'],      // Sat — Robert/staff to settle who stands down
+  '2026-12-23': ['jake','jim'],            // Wed — Jim in for Daisy, Jake cooks & opens
+  '2026-12-24': [],                        // CLOSED
+  '2026-12-25': [],                        // CLOSED
+  '2026-12-26': [],                        // CLOSED
   '2026-12-27': ['sid','jim','jake'],      // Sun — Robert/staff to settle who stands down
   '2026-12-30': ['jake','daisy'],          // Wed — Jake in for Claire, cooks & opens
+  '2026-12-31': ['sid','jim'],             // Thu — NYE, Jim in for Daisy
 };
 
 // ── FLAGS ─────────────────────────────────────────────────────────────────────
@@ -673,19 +694,24 @@ function renderMonth({ year, month, label, draft }) {
     const op = getOpener(dow, staff);
     const needsFlag = FLAGS.has(key) || autoFlag(key, dow, staff);
 
+    const isClosed = CLOSED.has(key);
+
     const classes = ['day-cell',
       isWeekend ? 'weekend' : '',
       isToday   ? 'today'   : '',
+      isClosed  ? 'closed'  : '',
       (isPast && !isToday) ? 'past' : '',
     ].filter(Boolean).join(' ');
 
     // Opener always listed first
     const ordered = op ? [op, ...staff.filter(s => s !== op)] : staff;
 
-    const staffRows = ordered.map(sid => {
-      const star = sid === op ? `<span class="opener-star">★</span>` : '';
-      return `<div class="staff-entry ${sid}">${star}${STAFF[sid].name}</div>`;
-    }).join('');
+    const staffRows = isClosed
+      ? `<div class="closed-label">Closed</div>`
+      : ordered.map(sid => {
+          const star = sid === op ? `<span class="opener-star">★</span>` : '';
+          return `<div class="staff-entry ${sid}">${star}${STAFF[sid].name}</div>`;
+        }).join('');
 
     cells += `
       <div class="${classes}">
